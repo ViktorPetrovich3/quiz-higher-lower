@@ -4,7 +4,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { createRepository } = require('./repository');
-const { createDemoRepository } = require('./demoRepository');
 const { createGameService } = require('./game/gameService');
 const { createGameStore } = require('./game/gameStore');
 
@@ -67,25 +66,4 @@ test('игра на репозитории с реальной схемой: с�
   assert.ok(a.gameId && b.gameId);
   // в категории из одного объекта играть нельзя
   await assert.rejects(service.startGame('country'), (e) => e.code === 'NOT_ENOUGH_OBJECTS');
-});
-
-test('демо-данные: 5 категорий по 15 объектов, игра проходится до победы', async () => {
-  const demo = createDemoRepository();
-  assert.equal((await demo.getCategories()).length, 5);
-  const service = createGameService({ repo: demo, store: createGameStore() });
-
-  for (const slug of ['films', 'stars', 'country', 'games', 'music']) {
-    const objs = await demo.getObjectsByCategory(slug);
-    assert.equal(objs.length, 15);
-    const byId = new Map(objs.map((o) => [o.id, o.value]));
-    let game = await service.startGame(slug);
-    let res;
-    do {
-      const choice = byId.get(game.left.id) > byId.get(game.right.id) ? game.left.id : game.right.id;
-      res = service.answer(game.gameId, choice);
-      if (!res.finished) game = { ...game, left: res.left, right: res.right };
-    } while (!res.finished);
-    assert.equal(res.result, 'won', slug);
-    assert.equal(res.score, 14, slug);
-  }
 });

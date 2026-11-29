@@ -14,14 +14,8 @@ app.use(express.json({ limit: '10kb' }));
 
 // Игра
 // Источник данных: настоящая БД или демо-данные (USE_DEMO_DATA=1), пока БД не заполнена
-let repo;
-if (process.env.USE_DEMO_DATA === '1') {
-  console.log('Режим демо-данных: используются выдуманные объекты, БД не нужна');
-  repo = require('./server/demoRepository').createDemoRepository();
-} else {
-  const { pool } = require('./server/db');
-  repo = require('./server/repository').createRepository(pool);
-}
+const { pool } = require('./server/db');
+const repo = require('./server/repository').createRepository(pool);
 
 const store = createGameStore();
 store.startSweeper();

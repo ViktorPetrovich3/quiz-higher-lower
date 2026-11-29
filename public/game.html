@@ -9,7 +9,7 @@
     content="Игра «Выше или ниже»: сравни две карточки и выбери правильный ответ."
   >
 
-  <title>Выше или ниже — игровой раунд</title>
+  <title>Выше или ниже — игра</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,9 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="game.css">
+
+  <!-- Дополнения для живой игры: кликабельные карточки, экран результата -->
+  <link rel="stylesheet" href="game-play.css">
 </head>
 
 <body class="game-page">
@@ -44,8 +47,8 @@
 
     <div class="game-header__right">
 
-      <span class="game-category">
-        🎬 Фильмы
+      <span class="game-category" id="game-category">
+        Загрузка…
       </span>
 
       <a
@@ -64,7 +67,7 @@
     <section class="game-intro" aria-labelledby="game-title">
 
       <h1 id="game-title">
-        Выше <span class="grad">или</span> ниже
+        Выше <span class="grad">или </span>ниже
       </h1>
 
       <p class="game-intro__text">
@@ -87,8 +90,8 @@
           </span>
         </div>
 
-        <strong class="score-box__value">
-          12
+        <strong class="score-box__value" id="score" aria-live="polite">
+          0
         </strong>
 
       </article>
@@ -105,8 +108,8 @@
           </span>
         </div>
 
-        <strong class="score-box__value">
-          1&nbsp;028
+        <strong class="score-box__value" id="record">
+          0
         </strong>
 
       </article>
@@ -122,60 +125,39 @@
         </span>
 
         <h2 id="question-title">
-          У какого фильма сборы
-          <span class="grad">выше?</span>
+          Загрузка…
         </h2>
 
-        <p>
-          Ниже показан пример правильного и неправильного выбора
+        <p id="round-hint">
+          Нажми на карточку, у которой значение больше
         </p>
 
       </div>
 
-      <div class="comparison">
+      <!-- Карточки сравнения -->
+      <div class="comparison is-loading" id="comparison">
 
         <article
           class="movie-card movie-card--left"
-          data-correct="true"
-          aria-label="Аватар"
+          id="card-left"
+          data-side="left"
+          role="button"
+          tabindex="0"
         >
 
           <div class="movie-card__image-wrap">
-
-            <img
-              src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85"
-              alt="Кинозал с большим экраном"
-              class="movie-card__image"
-            >
-
-            <span class="movie-card__tag">
-              Фильм
-            </span>
-
+            <img src="" alt="" class="movie-card__image">
+            <span class="movie-card__tag"></span>
+            <span class="movie-card__status"></span>
           </div>
 
           <div class="movie-card__body">
-
-            <h3>
-              Аватар
-            </h3>
-
-            <p class="movie-card__meta">
-              2009 · Фантастика, приключения
-            </p>
+            <h3></h3>
 
             <div class="movie-card__value">
-
-              <span>
-                Мировые сборы
-              </span>
-
-              <strong>
-                2,92&nbsp;млрд&nbsp;$
-              </strong>
-
+              <span class="js-label">Значение</span>
+              <strong class="js-value">?</strong>
             </div>
-
           </div>
 
         </article>
@@ -186,56 +168,42 @@
 
         <article
           class="movie-card movie-card--right"
-          data-correct="false"
-          aria-label="Мстители: Финал"
+          id="card-right"
+          data-side="right"
+          role="button"
+          tabindex="0"
         >
 
           <div class="movie-card__image-wrap">
-
-            <img
-              src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85"
-              alt="Кинозал с рядами кресел"
-              class="movie-card__image"
-            >
-
-            <span class="movie-card__tag">
-              Фильм
-            </span>
-
+            <img src="" alt="" class="movie-card__image">
+            <span class="movie-card__tag"></span>
+            <span class="movie-card__status"></span>
           </div>
 
           <div class="movie-card__body">
-
-            <h3>
-              Мстители: Финал
-            </h3>
-
-            <p class="movie-card__meta">
-              2019 · Фантастика, боевик
-            </p>
+            <h3></h3>
 
             <div class="movie-card__value">
-
-              <span>
-                Мировые сборы
-              </span>
-
-              <strong>
-                2,80&nbsp;млрд&nbsp;$
-              </strong>
-
+              <span class="js-label">Значение</span>
+              <strong class="js-value">?</strong>
             </div>
-
           </div>
 
         </article>
 
       </div>
 
-      <p class="round__note">
-        Это демонстрация правильного и неправильного ответа.
-        Игровая логика и изменение счёта подключаются отдельно.
-      </p>
+      <!-- Экран результата (показывается после окончания игры) -->
+      <div class="result" id="result" hidden>
+        <h3 class="result__title" id="result-title"></h3>
+        <p class="result__text" id="result-text"></p>
+
+        <div class="result__buttons">
+          <button type="button" class="btn btn--main" id="btn-again">Играть снова</button>
+          <a class="btn btn--ghost" href="index.html#categories" id="btn-categories">Выбрать категорию</a>
+          <a class="btn btn--ghost" href="index.html" id="btn-menu">Главное меню</a>
+        </div>
+      </div>
 
     </section>
 
@@ -245,33 +213,6 @@
     © 2026 «Выше или ниже» · Учебный проект · Команда ПО-2408
   </footer>
 
-  <script>
-    const cards = document.querySelectorAll('.movie-card');
-
-    let answered = false;
-
-    cards.forEach(function (card) {
-
-      const imageWrap = card.querySelector('.movie-card__image-wrap');
-
-      imageWrap.addEventListener('click', function () {
-
-        if (answered) {
-          return;
-        }
-
-        answered = true;
-
-        if (card.dataset.correct === 'true') {
-          card.classList.add('correct');
-        } else {
-          card.classList.add('incorrect');
-        }
-
-      });
-
-    });
-  </script>
-
+  <script src="game.js"></script>
 </body>
 </html>

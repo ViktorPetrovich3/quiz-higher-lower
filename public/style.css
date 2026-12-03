@@ -961,6 +961,22 @@ button {
   font-size: .9rem;
 }
 
+.profile-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-head__title {
+  margin: 0;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;

@@ -9,6 +9,7 @@ const { Pool } = require('pg');
 const { createGameStore } = require('./server/game/gameStore');
 const { createGameService, GameError } = require('./server/game/gameService');
 const { createGameRouter } = require('./server/routes/game');
+const { createRepository } = require('./server/repository');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,7 +21,9 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   ssl: { rejectUnauthorized: false }
-}); 
+});
+
+const repo = createRepository(pool);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '10kb' }));
@@ -71,11 +74,13 @@ app.post('/api/register', async (req, res) => {
       [login, hash]
     );
 
-    req.session.userId = rows[0].id;
-    req.session.userName = rows[0].name;
+    const userId = rows[0].id ?? rows[0].Id;
+    const userName = rows[0].name ?? rows[0].Name;
+    req.session.userId = userId;
+    req.session.userName = userName;
 
     res.status(201).json({
-      user: { id: rows[0].id, name: rows[0].name }
+      user: { id: userId, name: userName }
     });
   } catch (err) {
     if (err.code === '23505') {
@@ -110,11 +115,13 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ error: 'Проверьте логин и пароль' });
     }
 
-    req.session.userId = user.id;
-    req.session.userName = user.name;
+    const userId = user.id ?? user.Id;
+    const userName = user.name ?? user.Name;
+    req.session.userId = userId;
+    req.session.userName = userName;
 
     res.json({
-      user: { id: user.id, name: user.name }
+      user: { id: userId, name: userName }
     });
   } catch (err) {
     console.error(err);
@@ -132,21 +139,42 @@ app.post('/api/logout', (req, res) => {
   });
 });
 
-// Игра
-const repo = require('./server/repository').createRepository(pool);
+// Рекорды и лидерборд
+app.get('/api/records', async (req, res) => {
+  if (!req.session.userId) {
+    return res.json({ records: {} });
+  }
 
+  try {
+    const records = await repo.getUserBestScores(req.session.userId);
+    res.json({ records });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка сервера при загрузке рекордов' });
+  }
+});
+
+app.get('/api/leaderboard', async (req, res) => {
+  const category = (req.query.category || 'films').trim();
+  try {
+    const leaders = await repo.getLeaderboard(category, 10);
+    res.json({ category, leaders });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка сервера при загрузке таблицы лидеров' });
+  }
+});
+
+// Игра
 const store = createGameStore();
 store.startSweeper();
 
 const gameService = createGameService({
   repo,
   store,
-  onFinish: async ({ userId, category, score, result }) => {
+  onFinish: async ({ userId, category, score }) => {
     if (!userId) return;
-    await pool.query(
-      'INSERT INTO records (user_id, category, score, result) VALUES ($1, $2, $3, $4)',
-      [userId, category, score, JSON.stringify(result)]
-    );
+    await repo.saveBestScore(userId, category, score);
   }
 });
 

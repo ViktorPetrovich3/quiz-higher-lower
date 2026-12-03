@@ -1,6 +1,9 @@
 const authBox = document.querySelector('.auth-box');
 const loginForm = document.querySelector('#login form');
 const registerForm = document.querySelector('#register form');
+const resetPasswordForm = document.querySelector('#reset-password form');
+const changeLoginForm = document.querySelector('#changeLoginForm');
+const changePasswordForm = document.querySelector('#changePasswordForm');
 
 function escapeHtml(str) {
   return String(str)
@@ -11,16 +14,28 @@ function escapeHtml(str) {
 }
 
 function renderAuthBox(user) {
+  const ctaSection = document.querySelector('.cta-guest');
+  if (ctaSection) {
+    ctaSection.style.display = user ? 'none' : '';
+  }
+
+  document.querySelectorAll('.guest-only').forEach((el) => {
+    el.style.display = user ? 'none' : '';
+  });
+
   if (!authBox) return;
 
   if (user) {
     authBox.innerHTML = `
-      <span class="auth-user">${escapeHtml(user.name)}</span>
+      <a href="#profile" class="auth-user">${escapeHtml(user.name)}</a>
       <button type="button" class="btn btn--ghost btn--small" id="logoutBtn">Выйти</button>
     `;
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' });
       renderAuthBox(null);
+      if (window.location.hash === '#profile') {
+        window.location.hash = '#top';
+      }
     });
   } else {
     authBox.innerHTML = `<a href="#login" class="btn btn--main btn--small">Войти</a>`;
@@ -43,7 +58,10 @@ function attachFormHandler(form, url, onSuccess) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errorEl = form.querySelector('.form-error');
-    if (errorEl) errorEl.textContent = '';
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.style.color = '';
+    }
 
     const body = new URLSearchParams(new FormData(form)).toString();
 
@@ -60,7 +78,7 @@ function attachFormHandler(form, url, onSuccess) {
         return;
       }
 
-      onSuccess(data.user);
+      onSuccess(data);
       form.reset();
       if (window.location.hash === '#login' || window.location.hash === '#register') {
         window.location.hash = '#top';
@@ -71,7 +89,32 @@ function attachFormHandler(form, url, onSuccess) {
   });
 }
 
-attachFormHandler(loginForm, '/api/login', (user) => renderAuthBox(user));
-attachFormHandler(registerForm, '/api/register', (user) => renderAuthBox(user));
+attachFormHandler(loginForm, '/api/login', (data) => renderAuthBox(data.user));
+attachFormHandler(registerForm, '/api/register', (data) => renderAuthBox(data.user));
+
+attachFormHandler(resetPasswordForm, '/api/reset-password', () => {
+  const errorEl = resetPasswordForm.querySelector('.form-error');
+  if (errorEl) {
+    errorEl.style.color = '#34d399';
+    errorEl.textContent = 'Пароль обновлён. Теперь можно войти.';
+  }
+});
+
+attachFormHandler(changeLoginForm, '/api/profile/login', (data) => {
+  if (data.user) renderAuthBox(data.user);
+  const errorEl = changeLoginForm.querySelector('.form-error');
+  if (errorEl) {
+    errorEl.style.color = '#34d399';
+    errorEl.textContent = 'Логин обновлён.';
+  }
+});
+
+attachFormHandler(changePasswordForm, '/api/profile/password', () => {
+  const errorEl = changePasswordForm.querySelector('.form-error');
+  if (errorEl) {
+    errorEl.style.color = '#34d399';
+    errorEl.textContent = 'Пароль изменён.';
+  }
+});
 
 loadCurrentUser();

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Создать игру — Выше или ниже</title>
+  <meta name="description" content="Создай свою игру «Выше или ниже»: придумай вопрос и добавь карточки.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="create-game.css">
+</head>
+<body class="create-page">
+
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="header">
+    <input type="checkbox" id="menu" class="menu-toggle">
+
+    <a href="index.html" class="logo">
+      <span class="logo__icon">⇅</span>
+      Выше<span class="logo__or">или</span>ниже
+    </a>
+
+    <nav class="nav">
+      <a href="index.html#categories">Категории</a>
+      <a href="index.html#rules">Правила</a>
+      <a href="profile.html">Профиль</a>
+    </nav>
+
+    <div class="auth-box">
+      <span class="user"><i>P1</i> player_1</span>
+      <a href="index.html" class="btn btn--ghost btn--small">Главное меню</a>
+    </div>
+
+    <label for="menu" class="burger" aria-label="Меню">☰</label>
+  </header>
+
+  <main class="create-main">
+
+    <section class="create-hero">
+      <span class="create-tag">КОНСТРУКТОР ИГРЫ</span>
+      <h1>Создай <span class="grad">свою игру</span></h1>
+      <p class="create-sub">Придумай вопрос, добавь карточки со значениями — и друзья смогут угадывать, где больше.</p>
+    </section>
+
+    <form class="create-form" action="#" method="post" enctype="multipart/form-data">
+
+      <fieldset class="panel">
+        <legend class="panel__title"><span class="step">1</span> Основное</legend>
+
+        <label class="field">
+          <span class="field__label">Название игры</span>
+          <input class="input" type="text" name="title" placeholder="Например: Самые высокие здания" maxlength="60" required>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Описание</span>
+          <textarea class="input input--area" name="description" rows="3" placeholder="Коротко: о чём игра" maxlength="200"></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span class="field__label">Вопрос</span>
+            <input class="input" type="text" name="question" placeholder="У какого здания высота больше?" required>
+          </label>
+
+          <label class="field field--small">
+            <span class="field__label">Единица измерения</span>
+            <input class="input" type="text" name="unit" placeholder="м">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend class="panel__title"><span class="step">2</span> Оформление</legend>
+
+        <span class="field__label">Иконка игры</span>
+        <div class="choices choices--icons">
+          <label class="choice"><input type="radio" name="icon" value="🏙️" checked><span>🏙️</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎬"><span>🎬</span></label>
+          <label class="choice"><input type="radio" name="icon" value="⭐"><span>⭐</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🌍"><span>🌍</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎮"><span>🎮</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎵"><span>🎵</span></label>
+          <label class="choice"><input type="radio" name="icon" value="⚽"><span>⚽</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🍔"><span>🍔</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🚗"><span>🚗</span></label>
+          <label class="choice"><input type="radio" name="icon" value="✈️"><span>✈️</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🐶"><span>🐶</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🐱"><span>🐱</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🦁"><span>🦁</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🍕"><span>🍕</span></label>
+          <label class="choice"><input type="radio" name="icon" value="📚"><span>📚</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎨"><span>🎨</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🏆"><span>🏆</span></label>
+          <label class="choice"><input type="radio" name="icon" value="💰"><span>💰</span></label>
+          <label class="choice"><input type="radio" name="icon" value="📱"><span>📱</span></label>
+          <label class="choice"><input type="radio" name="icon" value="💻"><span>💻</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎤"><span>🎤</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎸"><span>🎸</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🏀"><span>🏀</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🎾"><span>🎾</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🍿"><span>🍿</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🧠"><span>🧠</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🔥"><span>🔥</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🚀"><span>🚀</span></label>
+          <label class="choice"><input type="radio" name="icon" value="👑"><span>👑</span></label>
+          <label class="choice"><input type="radio" name="icon" value="💎"><span>💎</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🌋"><span>🌋</span></label>
+          <label class="choice"><input type="radio" name="icon" value="🏰"><span>🏰</span></label>
+        </div>
+
+        <span class="field__label">Или загрузи свою картинку</span>
+        <label class="upload">
+          <input type="file" name="icon_file" accept="image/png, image/jpeg, image/webp">
+          <span class="upload__circle">📷</span>
+          <span class="upload__text">
+            <b>Выбрать файл</b>
+            <small>PNG, JPG или WEBP, до 2 МБ</small>
+          </span>
+        </label>
+
+        <span class="field__label">Цвет карточек</span>
+        <div class="choices">
+          <label class="choice choice--color" style="--clr:#7c5cff"><input type="radio" name="color" value="#7c5cff" checked><span></span></label>
+          <label class="choice choice--color" style="--clr:#22d3ee"><input type="radio" name="color" value="#22d3ee"><span></span></label>
+          <label class="choice choice--color" style="--clr:#ff4fa3"><input type="radio" name="color" value="#ff4fa3"><span></span></label>
+          <label class="choice choice--color" style="--clr:#facc15"><input type="radio" name="color" value="#facc15"><span></span></label>
+          <label class="choice choice--color" style="--clr:#34d399"><input type="radio" name="color" value="#34d399"><span></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend class="panel__title"><span class="step">3</span> Карточки</legend>
+        <p class="hint">Нужно минимум 2 карточки с разными значениями. Пустые строки не сохранятся.</p>
+
+        <div class="cards-head">
+          <span>№</span><span>Название</span><span>Значение</span><span>Ссылка на картинку</span>
+        </div>
+
+        <div class="card-row">
+          <span class="card-row__num">1</span>
+          <input class="input" type="text" name="item_name[]" placeholder="Бурдж-Халифа" required>
+          <input class="input" type="number" name="item_value[]" placeholder="828" required>
+          <input class="input" type="url" name="item_image[]" placeholder="https://...">
+        </div>
+        <div class="card-row">
+          <span class="card-row__num">2</span>
+          <input class="input" type="text" name="item_name[]" placeholder="Шанхайская башня" required>
+          <input class="input" type="number" name="item_value[]" placeholder="632" required>
+          <input class="input" type="url" name="item_image[]" placeholder="https://...">
+        </div>
+        <div class="card-row">
+          <span class="card-row__num">3</span>
+          <input class="input" type="text" name="item_name[]" placeholder="Название">
+          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="url" name="item_image[]" placeholder="https://...">
+        </div>
+        <div class="card-row">
+          <span class="card-row__num">4</span>
+          <input class="input" type="text" name="item_name[]" placeholder="Название">
+          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="url" name="item_image[]" placeholder="https://...">
+        </div>
+        <div class="card-row">
+          <span class="card-row__num">5</span>
+          <input class="input" type="text" name="item_name[]" placeholder="Название">
+          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="url" name="item_image[]" placeholder="https://...">
+        </div>
+
+        <button type="button" class="btn btn--ghost add-btn">+ Добавить карточку</button>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend class="panel__title"><span class="step">4</span> Настройки</legend>
+
+        <span class="field__label">Кто может играть</span>
+        <div class="toggle-group">
+          <label class="toggle"><input type="radio" name="access" value="public" checked><span>🌐 Все игроки</span></label>
+          <label class="toggle"><input type="radio" name="access" value="link"><span>🔗 По ссылке</span></label>
+          <label class="toggle"><input type="radio" name="access" value="private"><span>🔒 Только я</span></label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="show_values" checked>
+          <span>Показывать значение после ответа</span>
+        </label>
+      </fieldset>
+
+      <div class="form-actions">
+        <a href="profile.html" class="btn btn--ghost">Отмена</a>
+        <button type="submit" class="btn btn--main">Создать игру</button>
+      </div>
+
+    </form>
+  </main>
+
+  <footer class="footer">
+    © 2026 «Выше или ниже» · Учебный проект · Команда ПО-2408
+  </footer>
+
+</body>
+</html>

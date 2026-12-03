@@ -152,7 +152,7 @@
         </a>
       </div>
 
-      <p class="note reveal">
+      <p class="note reveal guest-only">
         Ты играешь как гость — рекорд хранится только в этом браузере.
         <a href="#register">Зарегистрируйся</a>, чтобы сохранить прогресс.
       </p>
@@ -294,23 +294,23 @@
               <tr><th>#</th><th>Игрок</th><th>Рекорд</th></tr>
             </thead>
             <tbody>
-            <tr><td>🥇</td><td>Nika</td><td>26</td></tr>
-            <tr><td>🥈</td><td>Artem</td><td>24</td></tr>
-            <tr><td>🥉</td><td>Sonya</td><td>22</td></tr>
-            <tr><td>4</td><td>Max</td><td>20</td></tr>
-            <tr><td>5</td><td>Alina</td><td>18</td></tr>
-            <tr><td>6</td><td>Dima</td><td>16</td></tr>
-            <tr><td>7</td><td>Vlad</td><td>14</td></tr>
-            <tr><td>8</td><td>Katya</td><td>12</td></tr>
-            <tr><td>9</td><td>Ilya</td><td>10</td></tr>
-            <tr><td>10</td><td>Lera</td><td>8</td></tr>
+              <tr><td>🥇</td><td>Nika</td><td>26</td></tr>
+              <tr><td>🥈</td><td>Artem</td><td>24</td></tr>
+              <tr><td>🥉</td><td>Sonya</td><td>22</td></tr>
+              <tr><td>4</td><td>Max</td><td>20</td></tr>
+              <tr><td>5</td><td>Alina</td><td>18</td></tr>
+              <tr><td>6</td><td>Dima</td><td>16</td></tr>
+              <tr><td>7</td><td>Vlad</td><td>14</td></tr>
+              <tr><td>8</td><td>Katya</td><td>12</td></tr>
+              <tr><td>9</td><td>Ilya</td><td>10</td></tr>
+              <tr><td>10</td><td>Lera</td><td>8</td></tr>
             </tbody>
           </table>
         </div>
 
       </div>
 
-      <p class="note">
+      <p class="note guest-only">
         Хочешь попасть в таблицу?
         <a href="#login">Войди</a> или
         <a href="#register">зарегистрируйся</a>.
@@ -318,7 +318,7 @@
       </p>
     </section>
 
-    <section class="section cta reveal">
+    <section class="section cta reveal cta-guest">
       <h2>Хочешь в таблицу лидеров?</h2>
       <p>
         Зарегистрируйся — рекорды и история игр сохранятся на сервере,
@@ -343,7 +343,7 @@
         <a href="#login" class="is-active">Вход</a>
         <a href="#register">Регистрация</a>
       </div>
-      <!-- action="#" — временно. Бэкендер вставит сюда адрес обработчика, например action="api/login.php" -->
+
       <form action="/api/login" method="post">
         <label>Логин
           <input
@@ -368,6 +368,9 @@
             minlength="6"
             placeholder="минимум 6 символов"
           >
+          <p style="margin: 6px 0 10px; font-size: 14px;">
+            <a href="#reset-password">Забыл пароль?</a>
+          </p>
         </label>
 
         <p class="form-error"></p>
@@ -386,6 +389,7 @@
         <a href="#login">Вход</a>
         <a href="#register" class="is-active">Регистрация</a>
       </div>
+
       <form action="/api/register" method="post">
         <label>Логин
           <input
@@ -412,7 +416,7 @@
           >
         </label>
 
-        <label>Повтори пароль
+        <label>Повторите пароль
           <input
             type="password"
             name="password2"
@@ -428,6 +432,132 @@
       </form>
     </div>
   </div>
+
+  <div class="modal" id="reset-password">
+    <a href="#top" class="modal__bg" aria-label="Закрыть"></a>
+
+    <div class="modal__box">
+      <a href="#top" class="modal__close" aria-label="Закрыть">✕</a>
+
+      <div class="modal__tabs">
+        <a href="#login">Назад ко входу</a>
+        <a href="#reset-password" class="is-active">Новый пароль</a>
+      </div>
+
+      <form action="/api/reset-password" method="post">
+        <label>Логин
+          <input
+            type="text"
+            name="login"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="20"
+            pattern="[A-Za-z0-9_]{3,20}"
+            title="3–20 символов: латиница, цифры и _"
+            placeholder="например, player_1"
+          >
+        </label>
+
+        <label>Новый пароль
+          <input
+            type="password"
+            name="newPassword"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="минимум 6 символов"
+          >
+        </label>
+
+        <label>Повтори новый пароль
+          <input
+            type="password"
+            name="newPassword2"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="ещё раз новый пароль"
+          >
+        </label>
+
+        <p class="form-error"></p>
+        <button type="submit" class="btn btn--main btn--full">Сохранить пароль</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="profile">
+    <a href="#top" class="modal__bg" aria-label="Закрыть"></a>
+
+    <div class="modal__box">
+      <a href="#top" class="modal__close" aria-label="Закрыть">✕</a>
+
+      <div class="profile-head">
+        <h2 class="profile-head__title">Личный кабинет</h2>
+      </div>
+
+      <form action="/api/profile/login" method="post" id="changeLoginForm">
+        <label>Новый логин
+          <input
+            type="text"
+            name="newLogin"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="20"
+            pattern="[A-Za-z0-9_]{3,20}"
+            title="3–20 символов: латиница, цифры и _"
+            placeholder="новый логин"
+          >
+        </label>
+
+        <p class="form-error"></p>
+        <button type="submit" class="btn btn--main btn--full">Сменить логин</button>
+      </form>
+
+      <hr style="margin: 18px 0; opacity: 0.2;">
+
+      <form action="/api/profile/password" method="post" id="changePasswordForm">
+        <label>Текущий пароль
+          <input
+            type="password"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+            minlength="6"
+            placeholder="текущий пароль"
+          >
+        </label>
+
+        <label>Новый пароль
+          <input
+            type="password"
+            name="newPassword"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="минимум 6 символов"
+          >
+        </label>
+
+        <label>Повтори новый пароль
+          <input
+            type="password"
+            name="newPassword2"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="ещё раз новый пароль"
+          >
+        </label>
+
+        <p class="form-error"></p>
+        <button type="submit" class="btn btn--main btn--full">Сменить пароль</button>
+      </form>
+    </div>
+  </div>
+
   <script src="auth.js"></script>
 </body>
 </html>

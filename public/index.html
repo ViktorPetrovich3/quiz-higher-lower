@@ -12,7 +12,7 @@
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-header="manual">
 
   <div class="bg" aria-hidden="true">
     <span></span>
@@ -67,7 +67,7 @@
 
       <div class="duel" aria-hidden="true">
         <div class="duel__card duel__card--a">
-          <span class="emoji">🇯🇵</span>
+          <img class="flag" src="img/flags/japan.png" alt="Флаг Японии" height="56">
           <h3>Япония</h3>
           <p>Население</p>
           <strong>125 млн</strong>
@@ -76,7 +76,7 @@
         <div class="duel__vs">VS</div>
 
         <div class="duel__card duel__card--b">
-          <span class="emoji">🇧🇷</span>
+          <img class="flag" src="img/flags/brazil.png" alt="Флаг Бразилии" height="56">
           <h3>Бразилия</h3>
           <p>Население</p>
           <strong class="pulse">? млн</strong>
@@ -558,6 +558,7 @@
     </div>
   </div>
 
+  <script src="session.js"></script>
   <script src="auth.js"></script>
   <script src="main.js"></script>
 </body>

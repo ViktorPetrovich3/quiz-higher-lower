@@ -26,10 +26,14 @@ function renderAuthBox(user) {
   if (!authBox) return;
 
   if (user) {
-    authBox.innerHTML = `
-      <a href="#profile" class="auth-user">${escapeHtml(user.name)}</a>
-      <button type="button" class="btn btn--ghost btn--small" id="logoutBtn">Выйти</button>
-    `;
+    authBox.textContent = '';
+    authBox.appendChild(window.HOL.userBadge(user));
+    const logoutBtn = document.createElement('button');
+    logoutBtn.type = 'button';
+    logoutBtn.id = 'logoutBtn';
+    logoutBtn.className = 'btn btn--ghost btn--small';
+    logoutBtn.textContent = 'Выйти';
+    authBox.appendChild(logoutBtn);
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' });
       renderAuthBox(null);

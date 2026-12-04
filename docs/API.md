@@ -83,3 +83,32 @@ items(id, name, category_id, value, image_url)
 Ковш и Ефимович: названия категорий в таблице categories должны быть Фильмы, Знаменитости, Страны, Видеоигры, Музыка (регистр не важен), иначе ссылки game.html?category=films не найдут категорию. Единицы измерения (unit) и value (целое число) заполняются для каждого объекта; для «млрд $» удобнее хранить значение в млн $, чтобы не терять точность.
 
 Галуза: вызовы fetch по этому описанию; id карточек использовать как choiceId.
+
+## Пользовательские игры
+
+Создавать игры, смотреть «Мои игры» и удалять могут только вошедшие игроки (иначе 401 UNAUTHORIZED).
+Играть в игру «по ссылке» может и гость, но результат гостя нигде не сохраняется.
+Игра «только я» доступна только автору (иначе 403 PRIVATE_GAME). Рекорды таких игр не попадают в таблицы лидеров категорий.
+
+POST /api/custom-games (JSON), создание. Ответ 201: { "game": { code, title, ... } }
+{ "title": "Самые высокие здания", "description": "", "question": "У какого здания высота больше?",
+  "unit": "м", "icon": "🏙️", "color": "#22d3ee", "access": "link" | "private", "showValues": true,
+  "items": [ { "name": "Бурдж-Халифа", "value": 828, "image": "https://..." }, ... ] }
+Правила: минимум 2 карточки с разными значениями, не больше 30; пустые строки пропускаются; картинка только http(s);
+название до 60 символов, вопрос до 120, описание до 200, единица до 20; не больше 20 игр на пользователя.
+
+GET /api/custom-games/mine, список своих игр (для профиля): { "games": [ { code, title, description, icon, color, access, itemsCount, players, myBest, myGames, createdAt } ] }
+GET /api/custom-games/:code, описание игры: { "game": { code, title, question, unit, icon, color, access, showValues, itemsCount, creator, isCreator, myBest, myGames } }
+POST /api/custom-games/:code/start, первый раунд (формат как у /api/game/start); дальше /api/game/answer без изменений.
+  Если автор отключил «показывать значение после ответа», revealed[].value приходит как null.
+GET /api/custom-games/:code/leaderboard, топ-10 игры: { "game": {...}, "entries": [ { place, name, score } ] }
+DELETE /api/custom-games/:code, удаление (только автор). Ответ { "ok": true }
+
+Ошибки: 400 INVALID_GAME, INVALID_ITEM, INVALID_ITEMS, NOT_ENOUGH_ITEMS, INVALID_ACCESS, INVALID_CODE;
+401 UNAUTHORIZED; 403 PRIVATE_GAME, NOT_CREATOR; 404 CUSTOM_GAME_NOT_FOUND; 409 TOO_MANY_GAMES.
+
+## Страницы
+
+game.html?category=films | game.html?custom=КОД: игра категории или пользовательская игра.
+result.html?result=won|lost&score=7&record=12&isNew=1&category=films (или &custom=КОД): экран результата; победа и поражение выглядят по-разному.
+profile.html: личный кабинет (только для вошедших), список «Мои игры», ссылка на create-game.html. Ник вошедшего в шапке ведёт на profile.html.

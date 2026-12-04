@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="result.css">
 </head>
 
-<body class="game-page">
+<body class="game-page" data-header="compact">
 
   <div class="bg">
     <span></span>
@@ -31,25 +31,27 @@
     </a>
 
     <div class="game-header__right">
-      <span class="game-category">🎬 Фильмы</span>
+      <span class="game-category" id="resultCategory"></span>
       <a href="index.html#categories" class="btn btn--ghost btn--small">Главное меню</a>
+      <div class="auth-box"></div>
     </div>
 
   </header>
 
   <main class="game-main">
 
-    <section class="result">
+    <!-- Вид экрана (result--win или result--lose) задаёт result.js по адресу ?result=won|lost -->
+    <section class="result" id="result" aria-live="polite">
 
-      <div class="result__icon">🏆</div>
+      <div class="result__icon" id="resultIcon">🏆</div>
 
-      <span class="result__eyebrow">ИГРА ОКОНЧЕНА</span>
+      <span class="result__eyebrow" id="resultEyebrow">ИГРА ОКОНЧЕНА</span>
 
-      <h1>Отличный <span class="grad">результат!</span></h1>
+      <h1 id="resultTitle"></h1>
 
-      <p class="result__text">
-        Сыграй ещё раз и попробуй побить свой рекорд.
-      </p>
+      <p class="result__text" id="resultText"></p>
+
+      <p class="result__new" id="resultNew" hidden>🔥 Новый рекорд!</p>
 
       <div class="scoreboard">
 
@@ -57,22 +59,22 @@
           <div class="score-box__text">
             <span class="score-box__label">Твой счёт</span>
           </div>
-          <strong class="score-box__value">12</strong>
+          <strong class="score-box__value" id="resultScore">0</strong>
         </div>
 
         <div class="score-box score-box--record">
           <div class="score-box__text">
             <span class="score-box__label">Личный рекорд</span>
           </div>
-          <strong class="score-box__value">1&nbsp;028</strong>
+          <strong class="score-box__value" id="resultRecord">0</strong>
         </div>
 
       </div>
 
       <div class="result__actions">
-        <a href="game.html" class="btn result__play">Играть снова</a>
-        <a href="index.html#leaders" class="btn btn--ghost">Таблица лидеров</a>
-        <a href="index.html#categories" class="btn btn--ghost">Сменить категорию</a>
+        <a href="game.html" class="btn result__play" id="actionPlay">Играть снова</a>
+        <a href="index.html#leaders" class="btn btn--ghost" id="actionSecond">Таблица лидеров</a>
+        <a href="index.html#categories" class="btn btn--ghost" id="actionThird">Сменить категорию</a>
       </div>
 
     </section>
@@ -83,5 +85,7 @@
     © 2026 «Выше или ниже» · Учебный проект · Команда ПО-2408
   </footer>
 
+  <script src="session.js"></script>
+  <script src="result.js"></script>
 </body>
 </html>

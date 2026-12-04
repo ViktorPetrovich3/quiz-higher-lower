@@ -95,3 +95,45 @@
   }
 
 }
+/* ---------- Два вида экрана: победа и поражение ---------- */
+.result--win {
+  border-color: rgba(52, 211, 153, .45);
+  box-shadow: 0 0 60px rgba(52, 211, 153, .12);
+}
+
+.result--lose {
+  border-color: rgba(255, 79, 163, .4);
+  box-shadow: 0 0 60px rgba(255, 79, 163, .1);
+}
+
+.result--win .result__icon {
+  background: linear-gradient(135deg, #34d399, #22d3ee);
+  box-shadow: 0 0 36px rgba(52, 211, 153, .45);
+}
+
+.result--lose .result__icon {
+  background: linear-gradient(135deg, #ff4fa3, #7c5cff);
+  box-shadow: 0 0 36px rgba(255, 79, 163, .4);
+}
+
+.result--win .result__eyebrow {
+  color: #34d399;
+}
+
+.result--lose .result__eyebrow {
+  color: #ff4fa3;
+}
+
+.result__new {
+  display: inline-block;
+  margin: 0 auto 20px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--a), var(--c));
+}
+
+.result__new[hidden] {
+  display: none;
+}

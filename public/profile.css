@@ -293,3 +293,86 @@
     font-size: 1.6rem;
   }
 }
+/* ---------- Мои игры ---------- */
+.section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.my-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.my-games__empty {
+  grid-column: 1 / -1;
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  line-height: 2.2;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--clr, var(--a));
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+}
+
+.game-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-card__icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.game-card__badge {
+  padding: 4px 10px;
+  font-size: .74rem;
+  font-weight: 800;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .05);
+}
+
+.game-card__title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.game-card__desc,
+.game-card__meta {
+  color: var(--muted);
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+
+.game-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.btn--danger-text {
+  color: #ff6b81;
+}

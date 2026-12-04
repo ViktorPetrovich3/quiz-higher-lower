@@ -22,14 +22,6 @@ function publicCard(object) {
   };
 }
 
-/**
- * Игровая логика. Не знает ни про Express, ни про PostgreSQL:
- *   repo  — источник данных (см. server/repository.js)
- *   store — хранилище активных игр (см. gameStore.js)
- *   rng   — генератор случайных чисел (в тестах подменяется)
- *   onFinish — необязательный обработчик конца игры; сюда на этапе 3
- *              подключается сохранение рекорда и истории игр игрока
- */
 function createGameService({ repo, store, rng = Math.random, onFinish = null }) {
   function pick(array) {
     return array[Math.floor(rng() * array.length)];
@@ -46,6 +38,7 @@ function createGameService({ repo, store, rng = Math.random, onFinish = null }) 
             category: state.category,
             userId: state.userId,
             score: state.score,
+            meta: state.meta,
             result,
           })
         )
@@ -58,14 +51,15 @@ function createGameService({ repo, store, rng = Math.random, onFinish = null }) 
   }
 
   // Начало игры: выбираем категорию и две РАЗНЫЕ карточки с РАЗНЫМИ значениями
-  async function startGame(categorySlug, userId = null) {
+  // extra.objects — готовый список карточек (пользовательская игра), extra.meta — данные игры для onFinish
+  async function startGame(categorySlug, userId = null, extra = {}) {
     // категория: slug ("films") или числовой id (3 / "3")
     const validType = typeof categorySlug === 'string' || Number.isInteger(categorySlug);
     if (!validType || String(categorySlug).trim() === '') {
       throw new GameError(400, 'INVALID_CATEGORY', 'Не указана категория');
     }
 
-    const objects = await repo.getObjectsByCategory(categorySlug);
+    const objects = extra.objects || (await repo.getObjectsByCategory(categorySlug));
     if (objects === null) {
       throw new GameError(404, 'CATEGORY_NOT_FOUND', 'Такой категории нет');
     }
@@ -86,6 +80,7 @@ function createGameService({ repo, store, rng = Math.random, onFinish = null }) 
       id: crypto.randomUUID(),
       category: categorySlug,
       userId,
+      meta: extra.meta || null,
       objects, // все объекты категории со значениями; остаются только на сервере
       used: new Set([first.id, second.id]),
       left,
@@ -126,7 +121,9 @@ function createGameService({ repo, store, rng = Math.random, onFinish = null }) 
     // Значения в паре всегда разные, поэтому правильный ответ однозначен
     const correct = chosen.value > other.value;
     const winner = correct ? chosen : other;
-    const revealed = [left, right].map((o) => ({ id: o.id, value: o.value }));
+    // В пользовательской игре автор может скрыть значения после ответа
+    const hide = !!(state.meta && state.meta.hideValues);
+    const revealed = [left, right].map((o) => ({ id: o.id, value: hide ? null : o.value }));
 
     if (!correct) {
       finish(state, 'lost');

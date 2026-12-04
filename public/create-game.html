@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="create-game.css">
 </head>
-<body class="create-page">
+<body class="create-page" data-require-auth>
 
   <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -31,10 +31,7 @@
       <a href="profile.html">Профиль</a>
     </nav>
 
-    <div class="auth-box">
-      <span class="user"><i>P1</i> player_1</span>
-      <a href="index.html" class="btn btn--ghost btn--small">Главное меню</a>
-    </div>
+    <div class="auth-box"></div>
 
     <label for="menu" class="burger" aria-label="Меню">☰</label>
   </header>
@@ -47,7 +44,7 @@
       <p class="create-sub">Придумай вопрос, добавь карточки со значениями — и друзья смогут угадывать, где больше.</p>
     </section>
 
-    <form class="create-form" action="#" method="post" enctype="multipart/form-data">
+    <form class="create-form" id="createForm">
 
       <fieldset class="panel">
         <legend class="panel__title"><span class="step">1</span> Основное</legend>
@@ -114,15 +111,6 @@
           <label class="choice"><input type="radio" name="icon" value="🏰"><span>🏰</span></label>
         </div>
 
-        <span class="field__label">Или загрузи свою картинку</span>
-        <label class="upload">
-          <input type="file" name="icon_file" accept="image/png, image/jpeg, image/webp">
-          <span class="upload__circle">📷</span>
-          <span class="upload__text">
-            <b>Выбрать файл</b>
-            <small>PNG, JPG или WEBP, до 2 МБ</small>
-          </span>
-        </label>
 
         <span class="field__label">Цвет карточек</span>
         <div class="choices">
@@ -139,41 +127,41 @@
         <p class="hint">Нужно минимум 2 карточки с разными значениями. Пустые строки не сохранятся.</p>
 
         <div class="cards-head">
-          <span>№</span><span>Название</span><span>Значение</span><span>Ссылка на картинку</span>
+          <span>№</span><span>Название</span><span>Значение</span><span>Ссылка на картинку</span><span></span>
         </div>
 
         <div class="card-row">
           <span class="card-row__num">1</span>
           <input class="input" type="text" name="item_name[]" placeholder="Бурдж-Халифа" required>
-          <input class="input" type="number" name="item_value[]" placeholder="828" required>
+          <input class="input" type="number" step="any" name="item_value[]" placeholder="828" required>
           <input class="input" type="url" name="item_image[]" placeholder="https://...">
         </div>
         <div class="card-row">
           <span class="card-row__num">2</span>
           <input class="input" type="text" name="item_name[]" placeholder="Шанхайская башня" required>
-          <input class="input" type="number" name="item_value[]" placeholder="632" required>
+          <input class="input" type="number" step="any" name="item_value[]" placeholder="632" required>
           <input class="input" type="url" name="item_image[]" placeholder="https://...">
         </div>
         <div class="card-row">
           <span class="card-row__num">3</span>
           <input class="input" type="text" name="item_name[]" placeholder="Название">
-          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="number" step="any" name="item_value[]" placeholder="0">
           <input class="input" type="url" name="item_image[]" placeholder="https://...">
         </div>
         <div class="card-row">
           <span class="card-row__num">4</span>
           <input class="input" type="text" name="item_name[]" placeholder="Название">
-          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="number" step="any" name="item_value[]" placeholder="0">
           <input class="input" type="url" name="item_image[]" placeholder="https://...">
         </div>
         <div class="card-row">
           <span class="card-row__num">5</span>
           <input class="input" type="text" name="item_name[]" placeholder="Название">
-          <input class="input" type="number" name="item_value[]" placeholder="0">
+          <input class="input" type="number" step="any" name="item_value[]" placeholder="0">
           <input class="input" type="url" name="item_image[]" placeholder="https://...">
         </div>
 
-        <button type="button" class="btn btn--ghost add-btn">+ Добавить карточку</button>
+        <button type="button" class="btn btn--ghost add-btn" id="addCardBtn">+ Добавить карточку</button>
       </fieldset>
 
       <fieldset class="panel">
@@ -181,8 +169,7 @@
 
         <span class="field__label">Кто может играть</span>
         <div class="toggle-group">
-          <label class="toggle"><input type="radio" name="access" value="public" checked><span>🌐 Все игроки</span></label>
-          <label class="toggle"><input type="radio" name="access" value="link"><span>🔗 По ссылке</span></label>
+          <label class="toggle"><input type="radio" name="access" value="link" checked><span>🔗 По ссылке</span></label>
           <label class="toggle"><input type="radio" name="access" value="private"><span>🔒 Только я</span></label>
         </div>
 
@@ -192,9 +179,11 @@
         </label>
       </fieldset>
 
+      <p class="form-error" id="createError" role="alert"></p>
+
       <div class="form-actions">
         <a href="profile.html" class="btn btn--ghost">Отмена</a>
-        <button type="submit" class="btn btn--main">Создать игру</button>
+        <button type="submit" class="btn btn--main" id="createSubmit">Создать игру</button>
       </div>
 
     </form>
@@ -204,5 +193,7 @@
     © 2026 «Выше или ниже» · Учебный проект · Команда ПО-2408
   </footer>
 
+  <script src="session.js"></script>
+  <script src="create-game.js"></script>
 </body>
 </html>

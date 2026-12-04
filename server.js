@@ -10,6 +10,9 @@ const { createGameStore } = require('./server/game/gameStore');
 const { createGameService, GameError } = require('./server/game/gameService');
 const { createGameRouter } = require('./server/routes/game');
 const { createRepository } = require('./server/repository');
+const { createCustomRepository } = require('./server/custom/customRepository');
+const { createCustomService } = require('./server/custom/customService');
+const { createCustomRouter } = require('./server/custom/customRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,7 +29,7 @@ const pool = new Pool({
 const repo = createRepository(pool);
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '64kb' }));
 
 app.use(session({
   secret: process.env.SESSION_SECRET || 'change_this_secret',
@@ -169,16 +172,28 @@ app.get('/api/leaderboard', async (req, res) => {
 const store = createGameStore();
 store.startSweeper();
 
+// Пользовательские игры: создание, список в профиле, запуск по коду
+const custom = createCustomService({
+  repo: createCustomRepository(pool),
+  startGame: (category, userId, extra) => gameService.startGame(category, userId, extra)
+});
+
 const gameService = createGameService({
   repo,
   store,
-  onFinish: async ({ userId, category, score }) => {
+  // Результат сохраняется только для вошедшего игрока: рекорд категории или счёт в пользовательской игре
+  onFinish: async ({ userId, category, score, meta }) => {
     if (!userId) return;
+    if (meta && meta.customGameId) {
+      await custom.saveResult({ userId, score, meta });
+      return;
+    }
     await repo.saveBestScore(userId, category, score);
   }
 });
 
 app.use('/api', createGameRouter(gameService));
+app.use('/api', createCustomRouter(custom));
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Такого адреса API не существует' } });

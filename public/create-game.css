@@ -224,7 +224,7 @@
 .cards-head,
 .card-row {
   display: grid;
-  grid-template-columns: 32px 2fr 1fr 2fr;
+  grid-template-columns: 32px 2fr 1fr 2fr 36px;
   gap: 10px;
   align-items: center;
 }
@@ -316,6 +316,11 @@
     grid-column: 1 / -1;
   }
 
+  .card-row__del {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
   .card-row input[name="item_name[]"] {
     grid-column: 1 / -1;
   }
@@ -327,4 +332,28 @@
   .form-actions .btn {
     text-align: center;
   }
+}
+.card-row__del {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+
+.card-row__del:hover:not(:disabled) {
+  color: #ff6b81;
+  border-color: #ff6b81;
+  background: rgba(255, 107, 129, .1);
+}
+
+.card-row__del:disabled {
+  opacity: .35;
+  cursor: not-allowed;
 }

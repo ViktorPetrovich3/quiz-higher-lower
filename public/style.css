@@ -1061,3 +1061,65 @@ button {
     transition-duration: .01ms !important;
   }
 }
+/* ---------- Ник игрока: аватар + ник + человечек (ссылка в личный кабинет) ---------- */
+.user--profile {
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .05);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.user--profile:hover {
+  border-color: var(--b);
+  background: rgba(34, 211, 238, .1);
+  transform: translateY(-1px);
+}
+
+.user__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  font-size: 1.05rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--clr, var(--a)) 30%, rgba(255, 255, 255, .06));
+  border: 1px solid color-mix(in srgb, var(--clr, var(--a)) 70%, transparent);
+}
+
+.user__name {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user__icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--b);
+}
+
+@media (max-width: 480px) {
+  .user__name {
+    display: none;
+  }
+
+  .user--profile {
+    padding-right: 10px;
+  }
+}
+
+/* Флаги в карточках дуэли на главной (эмодзи-флаги в Windows показываются буквами JP и BR) */
+.duel__card .flag {
+  display: block;
+  height: 56px;
+  width: auto;
+  margin: 4px auto 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+}

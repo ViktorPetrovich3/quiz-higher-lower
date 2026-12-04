@@ -16,7 +16,10 @@
   var REVEAL_MS = 1600;   // сколько показываем результат раунда до смены карточки
   var NBSP = ' ';
 
-  var category = new URLSearchParams(location.search).get('category') || 'films';
+  var params = new URLSearchParams(location.search);
+  // game.html?category=films — игра категории, game.html?custom=ABC123 — пользовательская игра
+  var customCode = params.get('custom');
+  var category = customCode ? 'custom:' + customCode.toUpperCase() : (params.get('category') || 'films');
   var info = INFO[category] || DEFAULT_INFO;
   var recordKey = 'hol_record_' + category;
 
@@ -102,6 +105,20 @@
     });
   }
 
+  function get(path) {
+    return fetch('/api' + path).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok) {
+          var err = data && data.error ? data.error : {};
+          throw new ApiError(err.code || 'SERVER_ERROR', err.message || 'Ошибка сервера');
+        }
+        return data;
+      });
+    }, function () {
+      throw new ApiError('NETWORK', 'Нет связи с сервером. Проверь подключение и попробуй снова.');
+    });
+  }
+
   // ---------- Отрисовка ----------
 
   function setScore(value) {
@@ -143,7 +160,7 @@
   function setValue(side, value) {
     var el = cardEls[side];
     var strong = el.querySelector('.js-value');
-    if (value === undefined) {
+    if (value === undefined || value === null) {   // null: автор игры скрыл значения
       strong.textContent = '?';
       el.classList.add('is-unknown');
     } else {
@@ -184,7 +201,10 @@
     state.startRecord = getRecord();
     setRecordText(state.startRecord);
 
-    return post('/game/start', { category: category }).then(function (game) {
+    var startRequest = customCode
+      ? post('/custom-games/' + encodeURIComponent(customCode) + '/start', {})
+      : post('/game/start', { category: category });
+    return startRequest.then(function (game) {
       state.gameId = game.gameId;
       renderCard('left', game.left);
       renderCard('right', game.right);
@@ -252,31 +272,37 @@
     });
   }
 
+  // Победа или поражение: после короткой паузы (видно верный ответ) открывается страница результата
   function finishGame(res) {
     var record = getRecord();
-    var isNew = res.score > state.startRecord;
-    var scoreLine = 'Твой счёт: ' + res.score + ' · Рекорд: ' + num(record, 0);
+    var isNew = res.score > state.startRecord && res.score > 0;
+    var target = new URLSearchParams({
+      result: res.result === 'won' ? 'won' : 'lost',
+      score: String(res.score),
+      record: String(record),
+      isNew: isNew ? '1' : '0'
+    });
+    if (customCode) target.set('custom', customCode.toUpperCase());
+    else target.set('category', category);
 
-    if (res.result === 'won') {
-      showResult('win', 'Победа! 🎉', 'Ты ответил верно на всё и прошёл все объекты категории. ' + scoreLine + (isNew ? ' Новый рекорд!' : ''), true);
-    } else {
-      showResult('lose', 'Игра окончена', scoreLine + (isNew && res.score > 0 ? ' · Новый рекорд!' : ''), true);
-    }
     state.gameId = null;
-    state.busy = false;
+    state.busy = true;
     lock(true);
+    setTimeout(function () { location.href = 'result.html?' + target.toString(); }, REVEAL_MS);
   }
 
   // ---------- Подготовка страницы ----------
 
-  els.category.textContent = info.emoji + ' ' + info.name;
-  els.question.textContent = '';
-  els.question.appendChild(document.createTextNode(info.question + ' '));
-  var accent = document.createElement('span');
-  accent.className = 'grad';
-  accent.textContent = info.accent;
-  els.question.appendChild(accent);
-  document.title = 'Выше или ниже — ' + info.name;
+  function prepare() {
+    els.category.textContent = info.emoji + ' ' + info.name;
+    els.question.textContent = '';
+    els.question.appendChild(document.createTextNode(info.question + ' '));
+    var accent = document.createElement('span');
+    accent.className = 'grad';
+    accent.textContent = info.accent;
+    els.question.appendChild(accent);
+    document.title = 'Выше или ниже — ' + info.name;
+  }
 
   ['left', 'right'].forEach(function (side) {
     var el = cardEls[side];
@@ -291,5 +317,30 @@
 
   els.again.addEventListener('click', startGame);
 
-  startGame();
+  if (customCode) {
+    // Пользовательская игра: подписи берём из её описания, потом стартуем
+    state.busy = true;
+    lock(true);
+    get('/custom-games/' + encodeURIComponent(customCode)).then(function (data) {
+      var g = data.game;
+      var words = g.question.split(/\s+/);
+      var last = words.pop();
+      info = {
+        emoji: g.icon,
+        name: g.title,
+        tag: 'Карточка',
+        metric: g.unit ? 'Значение, ' + g.unit : 'Значение',
+        question: words.join(' '),
+        accent: last
+      };
+      prepare();
+      startGame();
+    }).catch(function (err) {
+      prepare();
+      showResult('lose', 'Игра недоступна', err.message, false);
+    });
+  } else {
+    prepare();
+    startGame();
+  }
 })();

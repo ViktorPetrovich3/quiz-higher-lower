@@ -142,6 +142,120 @@ app.post('/api/logout', (req, res) => {
   });
 });
 
+app.post('/api/reset-password', async (req, res) => {
+  const login = (req.body.login || '').trim();
+  const password = req.body.newPassword || req.body.password || '';
+  const password2 = req.body.newPassword2 || req.body.password2 || '';
+
+  if (!login) {
+    return res.status(400).json({ error: 'Введите логин' });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'Пароль должен быть не короче 6 символов' });
+  }
+  if (password !== password2) {
+    return res.status(400).json({ error: 'Пароли не совпадают' });
+  }
+
+  try {
+    const hash = await bcrypt.hash(password, 10);
+    const { rowCount } = await pool.query(
+      'UPDATE users SET password_hash = $1 WHERE Name = $2',
+      [hash, login]
+    );
+
+    if (!rowCount) {
+      return res.status(404).json({ error: 'Пользователь с таким логином не найден' });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка сервера при сбросе пароля' });
+  }
+});
+
+app.post('/api/profile/login', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Требуется авторизация' });
+  }
+
+  const newLogin = (req.body.login || req.body.newLogin || '').trim();
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(newLogin)) {
+    return res.status(400).json({ error: 'Логин: 3–20 символов (латиница, цифры, _)' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'UPDATE users SET Name = $1 WHERE Id = $2 RETURNING Id, Name',
+      [newLogin, req.session.userId]
+    );
+
+    if (!rows[0]) {
+      return res.status(404).json({ error: 'Пользователь не найден' });
+    }
+
+    const userId = rows[0].id ?? rows[0].Id;
+    const userName = rows[0].name ?? rows[0].Name;
+    req.session.userName = userName;
+
+    res.json({ user: { id: userId, name: userName } });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Такой логин уже занят' });
+    }
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка сервера при смене логина' });
+  }
+});
+
+app.post('/api/profile/password', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Требуется авторизация' });
+  }
+
+  const currentPassword = req.body.currentPassword || req.body.oldPassword || '';
+  const newPassword = req.body.newPassword || req.body.password || '';
+  const newPassword2 = req.body.newPassword2 || req.body.password2 || newPassword;
+
+  if (!currentPassword) {
+    return res.status(400).json({ error: 'Введите текущий пароль' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'Новый пароль должен быть не короче 6 символов' });
+  }
+  if (newPassword !== newPassword2) {
+    return res.status(400).json({ error: 'Новые пароли не совпадают' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT password_hash FROM users WHERE Id = $1',
+      [req.session.userId]
+    );
+    const user = rows[0];
+    if (!user || !user.password_hash) {
+      return res.status(404).json({ error: 'Пользователь не найден' });
+    }
+
+    const ok = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!ok) {
+      return res.status(401).json({ error: 'Неверный текущий пароль' });
+    }
+
+    const hash = await bcrypt.hash(newPassword, 10);
+    await pool.query(
+      'UPDATE users SET password_hash = $1 WHERE Id = $2',
+      [hash, req.session.userId]
+    );
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка сервера при смене пароля' });
+  }
+});
+
 // Рекорды и лидерборд
 app.get('/api/records', async (req, res) => {
   if (!req.session.userId) {
@@ -181,7 +295,6 @@ const custom = createCustomService({
 const gameService = createGameService({
   repo,
   store,
-  // Результат сохраняется только для вошедшего игрока: рекорд категории или счёт в пользовательской игре
   onFinish: async ({ userId, category, score, meta }) => {
     if (!userId) return;
     if (meta && meta.customGameId) {

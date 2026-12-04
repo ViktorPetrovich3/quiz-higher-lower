@@ -13,6 +13,21 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function formatErrorMessage(err) {
+  if (!err) return 'Ошибка';
+  if (typeof err === 'string') return err;
+  if (typeof err === 'object') {
+    if (typeof err.message === 'string' && err.message) return err.message;
+    if (typeof err.error === 'string' && err.error) return err.error;
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return 'Ошибка';
+    }
+  }
+  return String(err);
+}
+
 function renderAuthBox(user) {
   const ctaSection = document.querySelector('.cta-guest');
   if (ctaSection) {
@@ -78,7 +93,7 @@ function attachFormHandler(form, url, onSuccess) {
 
       const data = await res.json();
       if (!res.ok) {
-        if (errorEl) errorEl.textContent = data.error || 'Ошибка';
+        if (errorEl) errorEl.textContent = formatErrorMessage(data.error ?? data);
         return;
       }
 
